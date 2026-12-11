@@ -1,0 +1,31 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang = 'es'>
+
+<head>
+    <meta charset = 'UTF-8'>
+    <meta name = 'viewport' content = 'width=device-width, initial-sacle = 1.0'>
+    <title>{% block title %}Gestor de Gastos{% endblock %}</title>
+    <link rel = 'stylesheet' href = "{% static 'css/mainn.css' %}">
+</head>
+
+<body>
+    <header>
+        <h1>Gestor dee gastos personales</h1>
+    </header>
+
+    <nav>
+        <a href = "{% url 'inicio' %}">Inicio</a>
+        <a href = "{% url 'listar_categorias' %}">Categorías</a>
+        <a href = "{% url 'listar_transacciones' %}">Transacciones</a>
+        <a href = "{% url 'listar_presupuestos' %}">Presupuestos</a>
+    </nav>
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+</body>
+</html>
+

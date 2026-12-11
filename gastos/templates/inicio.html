@@ -1,0 +1,19 @@
+{% block content %}
+
+    <h2>¡Bienvenido a tu gestor de gastos personales!</h2>
+
+    <p>Administra tus ingresos, gastos y presupuestos desde un solo lugar</p>
+
+    <h3>¿Qué deseas hacer?</h3>
+
+    <ul>
+        <li><a href = "{% url 'listar_categorias' %}">Gestionar categorías</a>
+        <li><a href = "{% url 'listar_transacciones' %}">Consultar transacciones</a>
+        <li><a href = "{% url 'listar_presupuestos' %}">Gestionar presupuestos</a>
+
+    </ul>
+
+    {% endblock %}
+
+
+
