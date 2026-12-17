@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+    <div class = "transactions-header">
+        <h2>Presupuestos</h2>
+        <a class = "add-movement-button" href = "{% url 'crear_presupuesto' %}">
+            + Añadir nuevo presupuesto
+        </a>
+
+    </div>
+
+    {% if presupuestos|length == 0%}
+        <p>No hay presupuestos disponibles</p>
+    
+    {% else %}
+        <table>
+            <tr>
+                <th>Tipo</th>
+                <th>Categoría</th>
+                <th>Periodo</th>
+                <th>Importe</th>
+                <th>Acciones</th>
+            </tr>
+
+            {% for elemento in presupuestos %}
+            <tr>
+                <td>{{ elemento.get_period_type_display }}</td>
+                
+                <td>
+                    {% if elemento.category %}
+                        {{ elemento.category.name }}
+                    {% else %}
+                        General
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if elemento.period_type  == 'monthly' %}
+                        {{ elemento.get_month_display }} {{ elemento.year }}
+                    {% else %}
+                        {{ elemento.year }}
+                    {% endif %}
+                </td>
+                
+                <td>{{ elemento.amount|floatformat:2 }} €</td>
+
+                <td>
+                    <a href = "{% url 'detalle_presupuesto' elemento.id %}">Ver</a>
+                    <a href = "{% url 'editar_presupuesto' elemento.id %}">Editar</a>
+                    <a href = "{% url 'eliminar_presupuesto' elemento.id %}">Eliminar</a>
+                </td>
+            </tr>            
+            {% endfor %}
+        </table>
+
+        <p>Hay {{ presupuestos|length }} presupuestos</p>
+    
+    {% endif %}
+{% endblock %}

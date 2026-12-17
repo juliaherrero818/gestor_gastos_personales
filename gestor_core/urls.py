@@ -19,7 +19,14 @@ urlpatterns = [
     path('logout/', auth_views.LogoutView.as_view(), name = 'logout'),
 
 
-    path('', views.inicio, name = 'inicio'),
+    path('', views.portada, name = 'portada'),
+    path('inicio/', views.inicio, name = 'inicio'),
+
+    path(
+        'analisis/',
+        views.analisis_financiero,
+        name = 'analisis_financiero'
+    ),
 
 
     path('categorias/', views.listar_categorias, name = 'listar_categorias'),
@@ -29,12 +36,14 @@ urlpatterns = [
 
 
     path('transacciones/', views.listar_transacciones, name = 'listar_transacciones'),
+    path('transacciones/<uuid:id>/', views.detalle_transaccion, name = 'detalle_transaccion'),
     path('transacciones/crear/', views.crear_transaccion, name = 'crear_transaccion'),
     path('transacciones/editar/<uuid:id>/', views.editar_transaccion, name = 'editar_transaccion'),
     path('transacciones/eliminar/<uuid:id>/', views.eliminar_transaccion, name = 'eliminar_transaccion'),
     
 
     path('presupuestos/', views.listar_presupuestos, name = 'listar_presupuestos'),
+    path('presupuestos/<uuid:id>/', views.detalle_presupuesto, name = 'detalle_presupuesto'),
     path('presupuestos/crear/', views.crear_presupuesto, name = 'crear_presupuesto'),
     path('presupuestos/editar/<uuid:id>/', views.editar_presupuesto, name = 'editar_presupuesto'),
     path('presupuestos/eliminar/<uuid:id>/', views.eliminar_presupuesto, name = 'eliminar_presupuesto'),

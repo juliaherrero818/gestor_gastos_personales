@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang = 'es'>
+
+<head>
+    <meta charset = 'UTF-8'>
+    <meta name = 'viewport' content = 'width=device-width, initial-scale = 1.0'>
+    <title>JustSave></title>
+    <link rel = 'stylesheet' href = "{% static 'css/main.css' %}">
+</head>
+
+<body class= "public-page">
+    <div class = "public-container">
+        <div class = "public-logo">
+            <span class = "logo-icon">J</span>
+            <span>JustSave</span>
+        </div>
+
+        <div class = "public-content">
+            <h1>Gestiona tus finanzas con JustSave</h1>
+
+            <p>
+                ¡JustSave facilita el control de tu dinero!
+                Controla tus ingresos y gastos, organiza tus movimientos 
+                y gestiona tus presupuestos de forma sencilla y eficaz
+            </p>
+
+            <a href = "{% url 'registro' %}" class = "public-button">
+                Registrarse
+            </a>
+
+            <p class = "public-login-link">
+                ¿Ya tienes cuenta?
+                <a href = "{% url 'login' %}">Iniciar sesión</a>
+            </p>
+        </div>
+
+
+        <section class = "public-features">
+            <h2>Todo lo que necesitas para organizar tu dinero</h2>
+
+            <div class = "features-grid">
+                <div class = "features-card">
+                    <div class = "features-icon"></div>
+                    <h3>Controla tus movimientos</h3>
+                    <p>
+                        Registra tus ingresos y gastos
+                        y mantén tus finanzas bajo control
+                    </p>
+                </div>
+
+                <div class = "features-card">
+                    <div class = "features-icon"></div>
+                    <h3>Organiza tus categorías</h3>
+                    <p>
+                        Clasifica tus movimientos para
+                        comprobar menjor en qué gastas tu dinero
+                    </p>
+                </div>
+
+                <div class = "features-card">
+                    <div class = "features-icon"></div>
+                    <h3>Planifica tus presupuestos</h3>
+                    <p>
+                        Define tus límites de gasto y
+                        sigue de cerca tu evolución financiera
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <footer class = "public-footer">
+            JustSave · Gestor de gastos personales
+        </footer>
+
+    </div>
+</body>
+</html>

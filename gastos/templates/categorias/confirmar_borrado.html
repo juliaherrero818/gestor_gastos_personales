@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h2>Eliminar categoría</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <p>
+            ¿Está seguro/a que desea eliminar la categoría "{{ categoria.name }}"?
+        </p>
+        
+        <a href="{% url 'listar_categorias' %}">Cancelar</a>
+
+        <button type="submit">Sí, eliminar</button>
+    </form>
+{% endblock %}

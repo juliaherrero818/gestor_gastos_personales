@@ -1,0 +1,66 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang = 'es'>
+
+<head>
+    <meta charset = 'UTF-8'>
+    <meta name = 'viewport' content = 'width=device-width, initial-scale = 1.0'>
+    <title>Iniciar sesión | JustSave</title>
+    <link rel = 'stylesheet' href = "{% static 'css/main.css' %}">
+</head>
+
+<body class = "public-page">
+    <div class = "public-container">
+        <div class = "public-logo">
+            <span class = "logo-icon">J</span>
+            <span>JustSave</span>
+        </div>
+
+
+        <div class = "public-content register-content">
+            <h1>Iniciar sesión</h1>
+
+            <p>Accede a tu cuenta para gestionar tus finanzas con JustSave</p>
+
+            <form method = "POST" class = "register-form">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class = "form-errors">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+                    <div class = "register-field">
+                        {{ field.label_tag }}
+                        {{ field }}
+                           
+
+                        {% if field.errors %}
+                            <div class = "form-errors">
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <button type = "submit" class = "public-button">
+                    Iniciar sesión
+                </button>
+            </form>
+
+            <p class = "public-login-link">
+                ¿No tienes cuenta?
+                <a href = "{% url 'registro' %}">Regístrate aquí</a>
+            </p>
+
+        </div>
+
+        <footer class = "public-footer">
+            JustSave · Gestor de gastos personales
+        </footer>
+
+    </div>
+</body>
+</html>

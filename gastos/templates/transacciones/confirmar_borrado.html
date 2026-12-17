@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h2>Eliminar transacción</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <p>
+            ¿Está seguro/a que desea eliminar la transacción "{{ transaccion.concept }}"?
+        </p>
+        
+        <a href="{% url 'listar_transacciones' %}">Cancelar</a>
+
+        <button type="submit">Sí, eliminar</button>
+    </form>
+{% endblock %}

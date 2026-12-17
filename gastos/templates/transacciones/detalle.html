@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h2>Detalle de la transacción</h2>
+
+    <div class = "transaction-detail-grid">
+        <div class = "transaction-detail-card">
+            <h4>Concepto</h4>
+            <p>{{ transaccion.concept }}</p>
+        </div>
+
+        <div class = "transaction-detail-card">
+            <h4>Categoría</h4>
+            <p>{{ transaccion.category.name }}</p>
+        </div>
+
+        <div class = "transaction-detail-card">
+            <h4>Importe</h4>
+            <p>{{ transaccion.amount }} €</p>
+        </div>
+
+        <div class = "transaction-detail-card">
+            <h4>Fecha</h4>
+            <p>{{ transaccion.date|date:"d/m/Y" }}</p>
+        </div>
+
+
+        <div class = "transaction-detail-card full-width">
+            <h4>Descripción</h4>
+
+            {% if transaccion.description %}
+                <p>{{ transaccion.description }}</p>
+            {% else %}
+                <p class = "empty-description">No hay descripción adicional</p>
+            {% endif %}
+        </div>
+    </div>
+
+{% endblock %}

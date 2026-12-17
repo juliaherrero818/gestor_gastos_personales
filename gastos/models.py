@@ -1,6 +1,7 @@
 import uuid
 from django.db import models
 from django.contrib.auth.models import User
+from django.core.validators import MinValueValidator
 
 
 class Perfil(models.Model):
@@ -85,10 +86,37 @@ class Transaccion(models.Model):
 
 
 class Presupuesto(models.Model):
+    MONTH_CHOICES = [
+        (1, 'Enero'),
+        (2, 'Febrero'),
+        (3, 'Marzo'),
+        (4, 'Abril'),
+        (5, 'Mayo'),
+        (6, 'Junio'),
+        (7, 'Julio'),
+        (8, 'Agosto'),
+        (9, 'Septiembre'),
+        (10, 'Octubre'),
+        (11, 'Noviembre'),
+        (12, 'Diciembre'),
+    ]
+    
+    PERIOD_CHOICES = [
+        ('monthly', 'Mensual'),
+        ('yearly', 'Anual'),
+    ]
+
+
     id = models.UUIDField(
         primary_key = True,
         default = uuid.uuid4,
         editable = False
+    )
+
+    period_type = models.CharField(
+        max_length = 10,
+        choices = PERIOD_CHOICES,
+        default = 'monthly'
     )
 
     user = models.ForeignKey(User, on_delete = models.CASCADE)
@@ -99,14 +127,22 @@ class Presupuesto(models.Model):
         blank = True
     )
 
-    month = models.IntegerField()
+    month = models.IntegerField(
+        choices = MONTH_CHOICES,
+        null = True,
+        blank = True
+    )
     year = models.IntegerField()
-    amount = models.DecimalField(max_digits = 10, decimal_places = 2)
+    amount = models.DecimalField(
+        max_digits = 10, 
+        decimal_places = 2,
+        validators = [MinValueValidator(0.01)]
+    )
 
     class Meta:
         verbose_name = "Presupuesto"
         verbose_name_plural = "Presupuestos"
 
     def __str__(self):
-        return f"{self.month} / {self.year} - {self.amount} €"
+        return f"{self.get_period_type_display()} - {self.year} - {self.amount} €"
 

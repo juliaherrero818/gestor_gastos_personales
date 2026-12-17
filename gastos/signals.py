@@ -23,7 +23,7 @@ def crear_categorias_predeterminadas(sender, instance, created, **kwargs):
             "Salud",
             "Ropa",
             "Comunicaciones",
-            "Otros"
+            "Otros gastos"
         ]
 
         categorias_ingresos = [
@@ -31,7 +31,7 @@ def crear_categorias_predeterminadas(sender, instance, created, **kwargs):
             "Prestaciones",
             "Inversiones",
             "Ventas",
-            "Otros"
+            "Otros ingresos"
         ]
     
         for nombre in categorias_gastos:

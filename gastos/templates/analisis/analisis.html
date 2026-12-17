@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h2>Análisis financiero</h2>
+
+    <form method = 'GET'>
+        <label>Tipo de periodo:</label>
+
+        <select name = 'periodo' id = 'periodo'>
+            <option value = 'mensual'
+                {% if tipo_periodo == 'mensual' %}selected{% endif %}>
+                Mensual            
+            </option>
+
+            <option value = 'anual'
+                {% if tipo_periodo == 'anual' %}selected{% endif %}>
+                Anual            
+            </option>
+        </select>
+
+        <div id = 'campo_mes'>
+            <label>Mes:</label>
+
+            <select name = 'mes'>
+                {% for numero, nombre in meses %}
+                    <option value = '{{ numero }}'
+                        {% if mes == numero %}selected{% endif %}>
+                        {{ nombre }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <label>Año:</label>
+        <input type = 'number' name = 'año' value = '{{ año }}'>
+
+        <button type = 'submit'>Consultar</button>
+
+    </form>
+
+
+    <div class = "analysis-cards">
+        <div class = "summary-card income-card">
+            <h4>Ingresos</h4>
+            <p class = "card-amount">
+                {{ ingresos|floatformat:2 }} €
+            </p>
+        </div>
+
+        <div class = "summary-card expense-card">
+            <h4>Gastos</h4>
+            <p class = "card-amount">
+                {{ gastos|floatformat:2 }} €
+            </p>
+        </div>
+
+        <div class = "summary-card balance-card">
+            <h4>Saldo disponible</h4>
+            <p class = "card-amount">
+                {{ saldo|floatformat:2 }} €
+            </p>
+        </div>
+    </div>
+
+    
+    <section class = "dashboard-section">
+        <h3>Movimientos del periodo seleccionado</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Concepto</th>
+                    <th>Categoría</th>
+                    <th>Tipo</th>
+                    <th>Importe</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for movimiento in movimientos %}
+                    <tr>
+                        <td>{{ movimiento.date|date:"d/m/Y" }}</td>
+                        <td>{{ movimiento.concept }}</td>
+                        <td>{{ movimiento.category.name }}</td>
+                        <td>
+                            {% if movimiento.category.type == 'expense' %}
+                                Gasto
+                            {% else %}
+                                Ingreso
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if movimiento.category.type == 'expense' %}
+                                - {{ movimiento.amount|floatformat:2 }} €
+                            {% else %}
+                                + {{ movimiento.amount|floatformat:2 }} €
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan= "5">No hay movimientos en este periodo</td>
+                    </tr>
+                {% endfor %}
+
+            </tbody>
+        </table>
+    </section>
+
+
+    <div class = "analysis-charts">
+        <section class = "dashboard-section chart-card">
+            <h3>Distribución de gastos por categoría</h3>
+            <div class = "chart-container">
+                <canvas id = "graficoGastos"></canvas>
+            </div>
+        </section>
+
+        <section class = "dashboard-section chart-card">
+            <h3>Evolución mensual de ingresos y gastos</h3>
+            <div class = "chart-container">
+                <canvas id = "graficoEvolucion"></canvas>
+            </div>
+        </section>
+    </div>
+
+    <script src = 'https://cdn.jsdelivr.net/npm/chart.js'></script>
+
+    <script>
+        const categorias = [
+            {% for gasto in gastos_categoria %}
+                '{{ gasto.category__name }}',
+            {% endfor %}
+        ];
+
+        const importes = [
+            {% for gasto in gastos_categoria %}
+                {{ gasto.total|stringformat:"f" }},
+            {% endfor %}
+        ];
+
+        const contexto = document.getElementById('graficoGastos');
+
+        new Chart(contexto, {
+            type: 'pie',
+            data: {
+                labels: categorias,
+                datasets: [{
+                    data: importes,
+                    backgroundColor: [
+                        "#3498DB",
+                        "#E74C3C",
+                        "#2ECC71",
+                        "#F1C40F",
+                        "#9B59B6",
+                        "#1ABC9C",
+                        "#E67E22",
+                        "#E84393",
+                        "#34495E",
+                        "#95A5A6"
+                    ],
+                    borderColor: "#FFFFFF",
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+
+        const meses = [
+            {% for dato in evolucion_mensual %}
+                '{{ dato.mes }}',
+            {% endfor %}
+        ];
+
+        const ingresos = [
+            {% for dato in evolucion_mensual %}
+                {{ dato.ingresos|stringformat:"f" }},
+            {% endfor %}
+        ];
+
+        const gastos = [
+            {% for dato in evolucion_mensual %}
+                {{ dato.gastos|stringformat:"f" }},
+            {% endfor %}
+        ];
+
+        const contextoEvolucion = document.getElementById('graficoEvolucion');
+
+        new Chart(contextoEvolucion, {
+            type: 'line',
+            data: {
+                labels: meses,
+                datasets: [
+                    {
+                        label: 'Ingresos',
+                        data: ingresos,
+                        borderColor: "#55A875",
+                        backgroundColor: "#55A875",
+                        tension: 0.3
+                    },
+                    {
+                        label: 'Gastos',
+                        data: gastos,
+                        borderColor: "#D96B6B",
+                        backgroundColor: "#D96B6B",
+                        tension: 0.3
+                    },
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    
+
+        const periodo = document.getElementById('periodo');
+        const campoMes = document.getElementById('campo_mes');
+
+
+        function actualizarPeriodo() {
+            if (periodo.value === 'anual') {
+                campoMes.style.display = 'none';
+            } else {
+                campoMes.style.display = 'block'
+            }
+        }
+
+        periodo.addEventListener('change', actualizarPeriodo);
+
+        actualizarPeriodo();
+    </script>
+
+{% endblock %}

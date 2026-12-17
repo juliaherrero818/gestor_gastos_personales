@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+    {% if titulo %}
+        <h2>{{ titulo }}</h2>
+    {% else %}
+        <h2>Crear presupuesto</h2>
+    {% endif %}
+
+    <form method="POST" class = "transaction-form">
+        {% csrf_token %}
+
+        <div class = "form-field">
+            {{ form.period_type.label_tag }}
+            {{ form.period_type }}
+            {{ form.period_type.errors }}
+        </div>
+
+        <div class = "form-field">
+            {{ form.tipo_presupuesto.label_tag }}
+            {{ form.tipo_presupuesto }}
+            {{ form.tipo_presupuesto.errors }}
+        </div>
+
+        <div id = "campo_categoria" class = "form-field">
+            {{ form.category.label_tag }}
+            {{ form.category }}
+            {{ form.category.errors }}
+        </div>
+
+        <div id = "campo_mes" class = "form-field">
+            {{ form.month.label_tag }}
+            {{ form.month }}
+            {{ form.month.errors }}
+        </div>
+
+        <div class = "form-field">
+            {{ form.year.label_tag }}
+            {{ form.year }}
+            {{ form.year.errors }}
+        </div>
+
+        <div class = "form-field">
+            {{ form.amount.label_tag }}
+            {{ form.amount }}
+            <small>Introduce el importe máximo que deseas gastar durante el periodo seleccionado</small>
+            {{ form.amount.errors }}
+        </div>
+
+
+        <div class = "form-submit">
+            <button type="submit">Guardar</button>
+        </div>
+    </form>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function(){
+            const tipoPresupuesto = document.getElementById(
+                'id_tipo_presupuesto'
+            );
+
+            const campoCategoria = document.getElementById(
+                'campo_categoria'
+            );
+
+            const periodo = document.getElementById('id_period_type');
+            const campoMes = document.getElementById('campo_mes');
+
+
+            function actualizarFormulario() {
+                if (tipoPresupuesto.value === 'general') {
+                    campoCategoria.style.display = 'none';
+                } else {
+                    campoCategoria.style.display = 'block';
+                }
+
+
+                if (periodo.value === 'yearly') {
+                    campoMes.style.display = 'none';
+                } else {
+                    campoMes.style.display = 'block';
+                }
+            }
+
+
+            tipoPresupuesto.addEventListener("change", actualizarFormulario);
+            periodo.addEventListener('change', actualizarFormulario);
+
+            actualizarFormulario();
+        });
+    </script>
+
+{% endblock %}
+

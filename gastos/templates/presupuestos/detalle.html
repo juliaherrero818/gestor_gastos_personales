@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h2>Detalle del presupuesto</h2>
+
+    <div class = "transaction-detail-grid">
+        <div class = "transaction-detail-card">
+            <h4>Tipo</h4>
+            <p>{{ presupuesto.get_period_type_display }}</p>
+        </div>
+
+        <div class = "transaction-detail-card">
+            <h4>Categoría</h4>
+            <p>
+                {% if presupuesto.category %}
+                    {{ presupuesto.category.name }}
+                {% else %}
+                    General
+                {% endif %}
+            </p>
+        </div>
+
+        {% if presupuesto.period_type == 'monthly' %}
+            <div class = "transaction-detail-card">
+                <h4>Mes</h4>
+                <p>{{ presupuesto.get_month_display }}</p>
+            </div>
+        {% endif %}
+
+
+        <div class = "transaction-detail-card">
+            <h4>Año</h4>
+            <p>{{ presupuesto.year }}</p>
+        </div>
+
+        <div class = "transaction-detail-card">
+            <h4>Objetivo de gasto</h4>
+            <p>{{ presupuesto.amount|floatformat:2 }} €</p>
+        </div>
+
+        <div class = "transaction-detail-card">
+            <h4>Gastado hasta el momento</h4>
+            <p>{{ total_gastado|floatformat:2 }} €</p>
+        </div>
+
+        <div class = "transaction-detail-card">
+            <h4>Dinero disponible</h4>
+            <p>{{ disponible|floatformat:2 }} €</p>
+        </div>
+    </div>
+
+{% endblock %}

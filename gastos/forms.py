@@ -1,25 +1,161 @@
 from django import forms
 from .models import Categoria, Transaccion, Presupuesto
-from django.contrib.auth.forms import AuthenticationForm
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.models import User
 
 
 class CategoriaForm(forms.ModelForm):
+    type = forms.ChoiceField(
+        choices = [
+            ('income', 'Ingreso'),
+            ('expense', 'Gasto')
+        ],
+        label = 'Tipo de categoría'
+    )
+
+
     class Meta:
         model = Categoria
         fields = ['name', 'description', 'type']
 
+        widgets = {
+            'name': forms.TextInput(),
+        }
+
+        labels = {
+            'name': 'Nombre',
+            'description': 'Descripción adicional'
+        }
+
+   
+class CategoriaSelect(forms.Select):
+    def create_option(
+        self, name, value, label, selected, index,
+        subindex = None, attrs = None
+    ):
+        option = super().create_option(
+            name, value, label, selected, index, subindex, attrs 
+        )
+
+        if hasattr(value, 'instance'):
+            option['attrs']['data-type'] = value.instance.type
+        
+        return option
+
+
 
 class TransaccionForm(forms.ModelForm):
+    tipo = forms.ChoiceField(
+        choices = [
+            ('income', 'Ingreso'),
+            ('expense', 'Gasto')
+        ],
+        label = 'Tipo de movimiento'
+    )
+
     class Meta:
         model = Transaccion
         fields = ['concept', 'category', 'amount', 'date', 'description']
 
+        widgets = {
+            'date': forms.DateInput(attrs = {'type': 'date'}),
+            'category': CategoriaSelect()
+        }
+
+        labels = {
+            'concept': 'Concepto',
+            'category': 'Categoría',
+            'amount': 'Importe',
+            'date': 'Fecha',
+            'description': 'Descripción adicional'
+        }
+
+    
+    def __init__(self, *args, **kwargs):
+        user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
+
+        if user:
+            self.fields['category'].queryset = Categoria.objects.filter(
+                user = user,
+            )
+    
+    def clean(self):
+        clean_data = super().clean()
+
+        tipo = clean_data.get('tipo')
+        categoria = clean_data.get('category')
+
+        if tipo and categoria:
+            if categoria.type != tipo:
+                self.add_error(
+                    'category',
+                    'La categoría no corresponde al tipo de movimiento seleccionado'
+                )
+        
+        return clean_data
+      
+
 
 class PresupuestoForm(forms.ModelForm):
+
+    tipo_presupuesto = forms.ChoiceField(
+        choices = [
+            ('general', 'Presupuesto general'),
+            ('category', 'Presupuesto por categoría')
+        ],
+        label = 'Tipo de presupuesto'
+    )
+
     class Meta:
         model = Presupuesto
-        fields = ['category', 'month', 'year', 'amount']
+        fields = ['period_type', 'category', 'month', 'year', 'amount']
+
+        labels = {
+            'period_type': 'Tipo de periodo',
+            'category': 'Categoría',
+            'month': 'Mes',
+            'year': 'Año',
+            'amount': 'Objetivo de gasto (€)',
+        }
+    
+    
+    def clean(self):
+        clean_data = super().clean()
+
+        period_type = clean_data.get('period_type')
+        month = clean_data.get('month')
+        tipo_presupuesto = clean_data.get('tipo_presupuesto')
+        category = clean_data.get('category')
+
+        if period_type == 'monthly' and not month:
+            self.add_error('month', 'El mes es obligatorio para presupuestos mensuales')
+        
+        if period_type == 'yearly' and month:
+            self.add_error('month', 'Los presupuestos anuales no deben tener un mes')
+        
+        if tipo_presupuesto == 'category' and not category:
+            self.add_error(
+                'category',
+                'Debes seleccionar una categoría'
+            )
+        
+        if tipo_presupuesto == 'general':
+            clean_data['category'] = None
+        
+        return clean_data
+    
+    
+    def __init__(self, *args, **kwargs):
+        user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
+
+        if user:
+            self.fields['category'].queryset = Categoria.objects.filter(
+                user = user,
+                type = Categoria.EXPENSE
+            )
+        
 
 
 class CustomLoginForm(AuthenticationForm):
@@ -27,6 +163,13 @@ class CustomLoginForm(AuthenticationForm):
         "invalid_login": "Las credenciales introducidas no coinciden con ninguna cuenta",
         "inactive": "Esta cuenta está desactivada"
     }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["username"].label = 'Nombre de usuario'
+        self.fields["password"].label = 'Contraseña'
+        
 
 
 class CustomRegistroForm(UserCreationForm):
@@ -36,8 +179,42 @@ class CustomRegistroForm(UserCreationForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
+        self.fields["username"].label = 'Nombre de usuario'
+        self.fields["username"].help_text = (
+            'El nombre de usuario no puede superar los 150 caracteres '
+            'y solo puede contener letras, números y @/./+/-/_.'
+        )
+
         self.fields["username"].error_messages = {
-            "unique": "Este nombre de usuario ya está ocupado",
+            "unique": (
+                'Este nombre de usuario ya está ocupado. '
+                'Por favor, elige otro nombre de usuario. '
+            ),
             "required": "Debes elegir un nombre de usuario"
         }
+
+        self.fields["password1"].label = 'Contraseña'
+        self.fields["password1"].help_text = (
+            'La contraseña debe contener al menos 8 caracteres. '
+            'No debe ser demasiado similar a tus datos personales. '
+            'No debe ser ser una contraseña habitual. '
+            'No debe estar formada únicamente por números.'
+        )
+
+        self.fields["password2"].label = 'Confirmar contraseña'
+        self.fields["password2"].help_text = (
+            'Introduce de nuevo la contraseña para confirmarla.'
+        )
+    
+    def clean_username(self):
+        username = self.cleaned_data["username"]
+
+        if User.objects.filter(username__iexact = username).exists():
+            raise forms.ValidationError(
+                'Este nombre de usuario ya está ocupado. '
+                'Por favor, elige otro nombre de usuario. '
+            )
+        return username
+
 

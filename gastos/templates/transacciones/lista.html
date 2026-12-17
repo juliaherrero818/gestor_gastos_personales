@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class = "transactions-header">
+        <h2>Transacciones</h2>
+        <a class = "add-movement-button" href = "{% url 'crear_transaccion' %}">
+            + Añadir nuevo movimiento
+        </a>
+    </div>
+    
+
+    {% if transacciones|length == 0 %}
+        <p>No hay transacciones disponibles</p>
+    
+    {% else %}
+        <table>
+            <tr>
+                <th>Fecha</th>
+                <th>Concepto</th>
+                <th>Categoría</th>
+                <th>Tipo</th>
+                <th>Importe</th>
+                <th>Acciones</th>
+            </tr>
+
+            {% for elemento in transacciones %}
+            <tr>
+                <td>{{ elemento.date|date:"d/m/Y" }}</td>
+                <td>{{ elemento.concept }}</td>
+                <td>{{ elemento.category.name }}</td>
+                <td>
+                    {% if elemento.category.type == 'expense' %}
+                        Gasto
+                    {% else %}
+                        Ingreso
+                    {% endif %}
+                </td>
+                <td>
+                    {% if elemento.category.type == 'expense' %}
+                        - {{ elemento.amount|floatformat:2 }} €
+                    {% else %}
+                        + {{ elemento.amount|floatformat:2 }} €
+                    {% endif %}
+                </td>
+                <td>
+                    <a href = "{% url 'detalle_transaccion' elemento.id %}">Ver</a>
+                    <a href = "{% url 'editar_transaccion' elemento.id %}">Editar</a>
+                    <a href = "{% url 'eliminar_transaccion' elemento.id %}">Eliminar</a>
+                </td>
+            </tr>            
+            {% endfor %}
+        </table>
+
+        <p>Hay {{ transacciones|length }} transacciones</p>
+    
+    {% endif %}
+{% endblock %}

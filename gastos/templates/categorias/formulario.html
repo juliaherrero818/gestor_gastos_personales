@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+    {% if titulo %}
+        <h2>{{ titulo }}</h2>
+    {% else %}
+        <h2>Crear categoría</h2>
+    {% endif %}
+
+    <form method="POST" class = "transaction-form">
+        {% csrf_token %}
+
+        <div class = "form-field">
+            {{ form.type.label_tag }}
+            {{ form.type }}
+            {{ form.type.errors }}
+        </div>
+
+        <div class = "form-field">
+            {{ form.name.label_tag }}
+            {{ form.name }}
+            {{ form.name.errors }}
+        </div>
+
+        <div class = "form-field full-width">
+            {{ form.description.label_tag }}
+            {{ form.description }}
+            {{ form.description.errors }}
+        </div>
+
+        <div class = "form-submit">
+            <button type="submit">Guardar</button>
+        </div>
+    </form>
+
+{% endblock %}

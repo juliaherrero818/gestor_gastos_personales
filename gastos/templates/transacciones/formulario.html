@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+    {% if titulo %}
+        <h2>{{ titulo }}</h2>
+    {% else %}
+        <h2>Crear transacción</h2>
+    {% endif %}
+
+    <form method="POST" class = "transaction-form">
+        {% csrf_token %}
+
+        <div class = "form-field">
+            {{ form.tipo.label_tag }}
+            {{ form.tipo }}
+            {{ form.tipo.errors }}
+        </div>
+
+        <div class = "form-field">
+            {{ form.category.label_tag }}
+            {{ form.category }}
+            {{ form.category.errors }}
+        </div>
+
+        <div class = "form-field full-width">
+            {{ form.concept.label_tag }}:
+            {{ form.concept }}
+            {{ form.concept.errors }}
+        </div>
+
+        <div class = "form-field">
+            {{ form.amount.label_tag }}
+            {{ form.amount }}
+            {{ form.amount.errors }}
+        </div>
+
+        <div class = "form-field">
+            {{ form.date.label_tag }}
+            {{ form.date }}
+            {{ form.date.errors }}
+        </div>
+
+        <div class = "form-field full-width">
+            {{ form.description.label_tag }}
+            {{ form.description }}
+            {{ form.description.errors }}
+        </div>
+
+        <div class = "form-submit">
+            <button type="submit">Guardar</button>
+        </div>
+    </form>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function(){
+            const tipo = document.getElementById('id_tipo');
+            const categoria = document.getElementById('id_category');
+            const concepto = document.getElementById('id_concept');
+            const etiquetaConcepto = document.querySelector(
+                'label[for = "id_concept"]'
+            );
+
+            function actualizarFormulario() {
+                const tipoSeleccionado = tipo.value;
+
+
+                Array.from(categoria.options).forEach(function(opcion) {
+                    if (opcion.value === '') {
+                        opcion.hidden = false;
+                    } else {
+                        opcion.hidden = opcion.dataset.type !== tipoSeleccionado;
+                    }
+                });
+
+                const seleccionada = categoria.options[categoria.selectedIndex];
+
+                if (seleccionada && seleccionada.hidden) {
+                    categoria.value = '';
+                }
+
+                if (categoria.value) {
+                    const nombreCategoria = categoria.options[
+                        categoria.selectedIndex
+                    ].text;
+
+                    if (nombreCategoria === 'Otros ingresos') {
+                        etiquetaConcepto.textContent = 'Describe el ingreso';
+                        concepto.placeholder = 'Ej. Venta de un vehículo';
+                    } else if (nombreCategoria === 'Otros gastos') {
+                        etiquetaConcepto.textContent = 'Describe el gasto';
+                        concepto.placeholder = 'Ej. Reparación del coche';
+                    } else {
+                        etiquetaConcepto.textContent = 'Concepto';
+                        concepto.placeholder = 'Introduce el concepto';
+                    }
+                } else {
+                    etiquetaConcepto.textContent = 'Concepto';
+                    concepto.placeholder = 'Introduce el concepto';
+                }
+            }
+
+            tipo.addEventListener('change', actualizarFormulario);
+            categoria.addEventListener('change', actualizarFormulario);
+
+            actualizarFormulario();
+        });
+    </script>
+
+{% endblock %}
+

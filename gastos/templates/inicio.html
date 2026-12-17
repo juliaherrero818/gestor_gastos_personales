@@ -1,19 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Inicio | JustSave{% endblock %}
+
 {% block content %}
+    <div class = "dashboard-header">
+        <h2>¡Bienvenido/a, {{ request.user.username }}!</h2>
+        <p>Resumen de tu economía este mes</p>
+    </div>
 
-    <h2>¡Bienvenido a tu gestor de gastos personales!</h2>
+    <h3>Resumen mensual: {{ mes_actual }}</h3>
 
-    <p>Administra tus ingresos, gastos y presupuestos desde un solo lugar</p>
+    <div class = "summary-cards">
+        <div class = "summary-card">
+            <h4>Ingresos</h4>
+            <p class = "card-amount">
+                {{ ingresos|floatformat:2 }} €
+            </p>
+            <span class = "card-description">Ingresos del mes: {{ mes_actual }}</span>
+        </div>
 
-    <h3>¿Qué deseas hacer?</h3>
+        <div class = "summary-card">
+            <h4>Gastos</h4>
+            <p class = "card-amount">
+                {{ gastos|floatformat:2 }} €
+            </p>
+            <span class = "card-description">Gastos del mes: {{ mes_actual }}</span>
+        </div>
 
-    <ul>
-        <li><a href = "{% url 'listar_categorias' %}">Gestionar categorías</a>
-        <li><a href = "{% url 'listar_transacciones' %}">Consultar transacciones</a>
-        <li><a href = "{% url 'listar_presupuestos' %}">Gestionar presupuestos</a>
+        <div class = "summary-card">
+            <h4>Saldo disponible</h4>
+            <p class = "card-amount">
+                {{ saldo|floatformat:2 }} €
+            </p>
+            <span class = "card-description">Balance del mes: {{ mes_actual }}</span>
+        </div>
 
-    </ul>
+    </div>
 
-    {% endblock %}
+
+    <section class = "dashboard-section">
+        <h3>¿Qué deseas hacer?</h3>
+        <div class = "quick-actions">
+            <a href= "{% url 'crear_transaccion' %}" class = "action-card">
+                Introducir movimiento
+            </a>
+
+            <a href= "{% url 'listar_transacciones' %}" class = "action-card">
+                Ver transacciones
+            </a>
+
+            <a href= "{% url 'listar_presupuestos' %}" class = "action-card">
+                Ver presupuestos
+            </a>
+
+            <a href= "{% url 'listar_categorias' %}" class = "action-card">
+                Gestionar categorías
+            </a>
+        </div>
+    </section>
+
+{% endblock %}
 
 
 

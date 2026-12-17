@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class = "transactions-header">
+        <h2>Categorías</h2>
+        <a class = "add-movement-button" href = "{% url 'crear_categoria' %}">
+            + Añadir nueva categoría
+        </a>
+    </div>
+
+    <div class = "categories-tables">
+        <section class = "category-table-section">
+            <h3>Gastos</h3>
+            
+            <table>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Acciones</th>
+                </tr>
+
+                {% for elemento in categorias %}
+                    {% if elemento.type == 'expense' %}
+                        <tr>
+                            <td>{{ elemento.name }}</td>
+                            <td>
+                                <a href = "{% url 'editar_categoria' elemento.id %}">Editar</a>
+                                <a href = "{% url 'eliminar_categoria' elemento.id %}">Eliminar</a>
+                            </td>
+                        </tr>
+                    {% endif %}
+                {% empty %}
+                {% endfor %}
+            </table>
+
+            {% if not categorias %}
+                <p>No hay categorías de gastos disponibles</p>
+            {% endif %}  
+        </section>
+
+        <section class = "category-table-section">
+            <h3>Ingresos</h3>
+            
+            <table>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Acciones</th>
+                </tr>
+
+                {% for elemento in categorias %}
+                    {% if elemento.type == 'income' %}
+                        <tr>
+                            <td>{{ elemento.name }}</td>
+                            <td>
+                                <a href = "{% url 'editar_categoria' elemento.id %}">Editar</a>
+                                <a href = "{% url 'eliminar_categoria' elemento.id %}">Eliminar</a>
+                            </td>
+                        </tr>
+                    {% endif %}
+                {% empty %}
+                {% endfor %}
+            </table>
+
+            {% if not categorias %}
+                <p>No hay categorías de ingresos disponibles</p>
+            {% endif %}  
+        </section>  
+
+    </div>
+
+    <p>Hay {{ categorias|length }} categorías</p>
+
+{% endblock %}
