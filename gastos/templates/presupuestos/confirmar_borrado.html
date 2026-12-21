@@ -7,7 +7,7 @@
         {% csrf_token %}
 
         <p>
-            ¿Está seguro/a que desea eliminar el presupuesto "{{ presupuesto.category.name }}"?
+            ¿Está seguro/a que desea eliminar este presupuesto?
         </p>
         
         <a href="{% url 'listar_presupuestos' %}">Cancelar</a>

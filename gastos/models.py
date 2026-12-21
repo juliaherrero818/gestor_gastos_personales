@@ -1,3 +1,5 @@
+"""Define los modelos y las relaciones dentro de la aplicación"""
+
 import uuid
 from django.db import models
 from django.contrib.auth.models import User
@@ -5,6 +7,7 @@ from django.core.validators import MinValueValidator
 
 
 class Perfil(models.Model):
+    """Representa el perfil de un usuario."""
     id = models.UUIDField(
         primary_key = True,
         default = uuid.uuid4,
@@ -22,11 +25,13 @@ class Perfil(models.Model):
         verbose_name_plural = "Perfiles"
 
     def __str__(self):
+        """Devuelve el nombre y apellidos del usuario."""
         return f"{self.first_name} {self.last_name}"
 
 
 
 class Categoria(models.Model):
+    """Representa una categoria de ingreso o gasto de un usuario."""
     INCOME = "income"
     EXPENSE = "expense"
 
@@ -52,11 +57,13 @@ class Categoria(models.Model):
         verbose_name_plural = "Categorías"
 
     def __str__(self):
+        """Devuelve el nombre de la categoria."""
         return self.name
 
 
 
 class Transaccion(models.Model):
+    """Representa un movimiento (ingreso o gasto) de un usuario."""
     id = models.UUIDField(
         primary_key = True,
         default = uuid.uuid4,
@@ -81,11 +88,35 @@ class Transaccion(models.Model):
         verbose_name_plural = "Transacciones"
 
     def __str__(self):
+        """Devuelve el concepto de la transaccion."""
         return self.concept
 
 
+class ErrorPresupuesto(Exception):
+    """Excepción personalizada para errores relacionados con los presupuestos."""
+    pass
+
+
+class GestorImporte:
+    """Gestiona el importe de un presupuesto mediante encapsulamiento (atributos privados)."""
+    def __init__(self, importe):
+        """Inicializa el importe privado."""
+        self.__importe = importe
+    
+    def obtener_importe(self):
+        """Devuelve el importe del presupuesto."""
+        return self.__importe
+    
+    def modificar_importe(self, nuevo_importe):
+        """Modifica el importe cuando es superior a cero."""
+        if nuevo_importe <= 0:
+            raise ErrorPresupuesto('El importe debe ser superior a cero.')
+        
+        self.__importe = nuevo_importe
+
 
 class Presupuesto(models.Model):
+    """Representa un presupuesto (mensual o anual) de un usuario."""
     MONTH_CHOICES = [
         (1, 'Enero'),
         (2, 'Febrero'),
@@ -136,7 +167,11 @@ class Presupuesto(models.Model):
     amount = models.DecimalField(
         max_digits = 10, 
         decimal_places = 2,
-        validators = [MinValueValidator(0.01)]
+        validators = [
+            MinValueValidator(
+                0.01,
+                message = "El importe introducido debe ser superior a cero."
+                )]
     )
 
     class Meta:
@@ -144,5 +179,6 @@ class Presupuesto(models.Model):
         verbose_name_plural = "Presupuestos"
 
     def __str__(self):
+        """Devuelve el tipo de periodo, el año y el importe del presupuesto."""
         return f"{self.get_period_type_display()} - {self.year} - {self.amount} €"
 

@@ -1,3 +1,5 @@
+"""Contiene todos los formularios para gestionar usuarios, categorías, transacciones y presupeustos."""
+
 from django import forms
 from .models import Categoria, Transaccion, Presupuesto
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
@@ -5,6 +7,7 @@ from django.contrib.auth.models import User
 
 
 class CategoriaForm(forms.ModelForm):
+    """Formulario para crear y edtitar categorias, ya sean ingresos o gastos."""
     type = forms.ChoiceField(
         choices = [
             ('income', 'Ingreso'),
@@ -29,10 +32,13 @@ class CategoriaForm(forms.ModelForm):
 
    
 class CategoriaSelect(forms.Select):
+    """Herramienta para identificar el tipo de cada categoria."""
     def create_option(
         self, name, value, label, selected, index,
         subindex = None, attrs = None
     ):
+
+        """Personaliza las opciones de la categoría según el tipo (ingreso o gasto)."""
         option = super().create_option(
             name, value, label, selected, index, subindex, attrs 
         )
@@ -45,6 +51,7 @@ class CategoriaSelect(forms.Select):
 
 
 class TransaccionForm(forms.ModelForm):
+    """Formulario para crear y editar transacciones economicas (movimientos)."""
     tipo = forms.ChoiceField(
         choices = [
             ('income', 'Ingreso'),
@@ -72,6 +79,7 @@ class TransaccionForm(forms.ModelForm):
 
     
     def __init__(self, *args, **kwargs):
+        """Inicializa el formulario y filtra las categorias del usuario."""
         user = kwargs.pop('user', None)
         super().__init__(*args, **kwargs)
 
@@ -81,6 +89,7 @@ class TransaccionForm(forms.ModelForm):
             )
     
     def clean(self):
+        """Comprueba que la categoria corresponda al tipo de movimiento"""
         clean_data = super().clean()
 
         tipo = clean_data.get('tipo')
@@ -98,6 +107,7 @@ class TransaccionForm(forms.ModelForm):
 
 
 class PresupuestoForm(forms.ModelForm):
+    """Formulario para crear y validar presupuestos."""
 
     tipo_presupuesto = forms.ChoiceField(
         choices = [
@@ -121,6 +131,7 @@ class PresupuestoForm(forms.ModelForm):
     
     
     def clean(self):
+        """Valida los datos del presupuesto"""
         clean_data = super().clean()
 
         period_type = clean_data.get('period_type')
@@ -147,6 +158,7 @@ class PresupuestoForm(forms.ModelForm):
     
     
     def __init__(self, *args, **kwargs):
+        """Inicializa el fomulario y filtra las categorías de gastos de cada usuario."""
         user = kwargs.pop('user', None)
         super().__init__(*args, **kwargs)
 
@@ -159,12 +171,14 @@ class PresupuestoForm(forms.ModelForm):
 
 
 class CustomLoginForm(AuthenticationForm):
+    """Formulario personalizado para iniciar sesión en el programa."""
     error_messages = {
         "invalid_login": "Las credenciales introducidas no coinciden con ninguna cuenta",
         "inactive": "Esta cuenta está desactivada"
     }
 
     def __init__(self, *args, **kwargs):
+        """Inicializa el formulario y personaliza los campos."""
         super().__init__(*args, **kwargs)
 
         self.fields["username"].label = 'Nombre de usuario'
@@ -173,11 +187,13 @@ class CustomLoginForm(AuthenticationForm):
 
 
 class CustomRegistroForm(UserCreationForm):
+    """Formulario personalizado para registrar nuevos usuarios en el programa."""
     error_messages = {
         "password_mismatch": "Las contraseñas introducidas no son iguales",
     }
 
     def __init__(self, *args, **kwargs):
+        """Inicializa el formulario y personaliza los campos y mensajes correspondientes."""
         super().__init__(*args, **kwargs)
 
         self.fields["username"].label = 'Nombre de usuario'
@@ -198,7 +214,7 @@ class CustomRegistroForm(UserCreationForm):
         self.fields["password1"].help_text = (
             'La contraseña debe contener al menos 8 caracteres. '
             'No debe ser demasiado similar a tus datos personales. '
-            'No debe ser ser una contraseña habitual. '
+            'No debe ser una contraseña habitual. '
             'No debe estar formada únicamente por números.'
         )
 
@@ -208,6 +224,7 @@ class CustomRegistroForm(UserCreationForm):
         )
     
     def clean_username(self):
+        """Comprueba que el nombre de usuario no esté ya registrado."""
         username = self.cleaned_data["username"]
 
         if User.objects.filter(username__iexact = username).exists():

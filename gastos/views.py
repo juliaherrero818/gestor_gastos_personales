@@ -1,18 +1,22 @@
+"""Contiene la lógica de navegación y las vistas de la aplicación."""
+
 from django.shortcuts import render, get_object_or_404, redirect
-from .models import Categoria, Transaccion, Presupuesto
+from .models import Categoria, Transaccion, Presupuesto, GestorImporte, ErrorPresupuesto
 from .forms import CategoriaForm, TransaccionForm, PresupuestoForm, CustomRegistroForm
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db.models import Sum
 from django.utils import timezone
 
+
 @login_required
 def inicio(request):
+    """Muestra el panel principal del programa con el resumen financiero mensual del usuario."""
     hoy = timezone.localdate()
 
     meses = [
         'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-        'julio', 'agosto', 'septiembre', 'octubre', 'novimebre', 'diciembre'
+        'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
     ]
     mes_actual = meses[hoy.month - 1].capitalize()
 
@@ -51,6 +55,7 @@ def inicio(request):
 
 @login_required
 def analisis_financiero(request):
+    """Muestra el análisis financiero (mensual o anual) del usuario."""
     hoy = timezone.localdate()
 
     meses = [
@@ -88,11 +93,11 @@ def analisis_financiero(request):
 
         ingresos_mes = movimiento_mes.filter(
             category__type = Categoria.INCOME
-        ). aggregate(total = Sum('amount'))['total'] or 0
+        ).aggregate(total = Sum('amount'))['total'] or 0
 
         gastos_mes = movimiento_mes.filter(
             category__type = Categoria.EXPENSE
-        ). aggregate(total = Sum('amount'))['total'] or 0
+        ).aggregate(total = Sum('amount'))['total'] or 0
 
         evolucion_mensual.append({
             'mes': nombre,
@@ -141,6 +146,7 @@ def analisis_financiero(request):
 
 @login_required
 def listar_categorias(request):
+    """Muestra las categorías de ingresos y gastos."""
     categorias = Categoria.objects.filter(user = request.user)
     return render(request, 'categorias/lista.html', {
         'categorias': categorias
@@ -150,6 +156,7 @@ def listar_categorias(request):
 
 @login_required
 def crear_categoria(request):
+    """Permite al usuario crear una nueva categoría personalizada."""
     if request.method == 'POST':
         form = CategoriaForm(request.POST)
 
@@ -171,6 +178,7 @@ def crear_categoria(request):
 
 @login_required
 def editar_categoria(request, id):
+    """Permite modificar una categoría ya existente."""
     categoria = get_object_or_404(Categoria, id = id, user = request.user)
 
     if request.method == 'POST':
@@ -191,6 +199,7 @@ def editar_categoria(request, id):
 
 @login_required
 def eliminar_categoria(request, id):
+    """Permite eliminar una categoría del listado."""
     categoria = get_object_or_404(Categoria, id = id, user = request.user)
 
     if request.method == 'POST':
@@ -204,6 +213,7 @@ def eliminar_categoria(request, id):
 
 @login_required
 def listar_transacciones(request):
+    """Muestra el listado de transacciones (ingresos y gastos) del usuario."""
     transacciones = Transaccion.objects.filter(
         user = request.user
     ).order_by('-date')
@@ -215,6 +225,7 @@ def listar_transacciones(request):
 
 @login_required
 def detalle_transaccion(request, id):
+    """Muestra los detalles de una transacción en concreto."""
     transaccion = get_object_or_404(
         Transaccion,
         id = id,
@@ -227,6 +238,7 @@ def detalle_transaccion(request, id):
 
 @login_required
 def crear_transaccion(request):
+    """Permite registrar un nuevo movimiento económico en el programa."""
     if request.method == 'POST':
         form = TransaccionForm(request.POST, user = request.user)
 
@@ -247,6 +259,7 @@ def crear_transaccion(request):
 
 @login_required
 def editar_transaccion(request, id):
+    """Permite modificar una transacción ya existente."""
     transaccion = get_object_or_404(
         Transaccion, id = id, user = request.user
     )
@@ -275,6 +288,7 @@ def editar_transaccion(request, id):
 
 @login_required
 def eliminar_transaccion(request, id):
+    """Permite eliminar una transacción del listado."""
     transaccion = get_object_or_404(
         Transaccion, id = id, user = request.user
     )
@@ -291,6 +305,7 @@ def eliminar_transaccion(request, id):
 
 @login_required
 def listar_presupuestos(request):
+    """Muestra los presupuestos registrados por el usuario."""
     presupuestos = Presupuesto.objects.filter(
         user = request.user,
     ).order_by('-year', '-month')
@@ -302,33 +317,50 @@ def listar_presupuestos(request):
 
 @login_required
 def detalle_presupuesto(request, id):
+    """Muestra el estado y el detalle de un presupuesto."""
     presupuesto = get_object_or_404(
         Presupuesto,
         id = id,
         user = request.user
     )
 
-    transacciones = Transaccion.objects.filter(
-        user = request.user,
-        category__type = Categoria.EXPENSE,
-        date__year = presupuesto.year
-    )
+    try:
+        gestor = GestorImporte(presupuesto.amount)
+        importe = gestor.obtener_importe()
 
-    if presupuesto.period_type == "monthly":
-        transacciones = transacciones.filter(
-            date__month = presupuesto.month
-        )
-    
-    if presupuesto.category:
-        transacciones = transacciones.filter(
-            category = presupuesto.category
-        )
-    
-    total_gastado = transacciones.aggregate(
-        total = Sum('amount')
-    )['total'] or 0
+        if importe <= 0:
+            raise ErrorPresupuesto(
+                "El importe del presupuesto debe ser superior a cero."
+            )
 
-    disponible = presupuesto.amount - total_gastado
+        transacciones = Transaccion.objects.filter(
+            user = request.user,
+            category__type = Categoria.EXPENSE,
+            date__year = presupuesto.year
+        )
+
+        if presupuesto.period_type == "monthly":
+            transacciones = transacciones.filter(
+                date__month = presupuesto.month
+            )
+        
+        if presupuesto.category:
+            transacciones = transacciones.filter(
+                category = presupuesto.category
+            )
+        
+        total_gastado = transacciones.aggregate(
+            total = Sum('amount')
+        )['total'] or 0
+
+        disponible = importe - total_gastado
+    
+    except ErrorPresupuesto as error:
+        return render(request, 'presupuestos/detalle.html', {
+            'presupuesto': presupuesto,
+            'error': str(error)
+        })
+
 
     return render(request, 'presupuestos/detalle.html', {
         'presupuesto': presupuesto,
@@ -338,6 +370,7 @@ def detalle_presupuesto(request, id):
 
 @login_required
 def crear_presupuesto(request):
+    """Permite crear un nuevo presupuesto."""
     if request.method == 'POST':
         form = PresupuestoForm(request.POST, user = request.user)
    
@@ -357,6 +390,7 @@ def crear_presupuesto(request):
 
 @login_required
 def editar_presupuesto(request, id):
+    """Permite modificar un presupuesto ya existente"""
     presupuesto = get_object_or_404(
         Presupuesto, id = id, user = request.user
     )
@@ -387,6 +421,7 @@ def editar_presupuesto(request, id):
 
 @login_required
 def eliminar_presupuesto(request, id):
+    """Permite eliminar un presupuesto."""
     presupuesto = get_object_or_404(
         Presupuesto, id = id, user = request.user
     )
@@ -402,10 +437,12 @@ def eliminar_presupuesto(request, id):
 
 
 def portada(request):
+    """Muestra en pantalla la página pública de presentación del programa."""
     return render(request, 'portada.html')
 
 
 def registro(request):
+    """Gestiona el registro de nuevos usuarios en la aplicación."""
     if request.method == 'POST':
         form = CustomRegistroForm(request.POST)
 

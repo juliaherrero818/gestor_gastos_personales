@@ -1,3 +1,5 @@
+"""Gestiona de forma automática los datos de todos los usuarios."""
+
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.contrib.auth.models import User
@@ -6,6 +8,7 @@ from .models import Categoria, Perfil
 
 @receiver(post_save, sender = User)
 def crear_categorias_predeterminadas(sender, instance, created, **kwargs):
+    """Crea el perfil y las categorias predeterminadas al registrar un usuario y actualiza sus datos."""
     if created:
         Perfil.objects.create(
             user = instance,
