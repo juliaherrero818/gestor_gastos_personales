@@ -5,7 +5,7 @@
 <head>
     <meta charset = 'UTF-8'>
     <meta name = 'viewport' content = 'width=device-width, initial-scale = 1.0'>
-    <title>JustSave</title>
+    <title>{% block title %}JustSave{% endblock %}</title>
     <link rel = 'stylesheet' href = "{% static 'css/main.css' %}">
 </head>
 
@@ -52,6 +52,10 @@
                         <button type = "submit">Cerrar sesión</button>
                     </form>
                 {% endif %}
+
+                <p class = "copyright">
+                    © 2026 JustSave. Todos los derechos reservados.
+                </p>
             </div>
         </aside>
 

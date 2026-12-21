@@ -440,11 +440,10 @@ a {
 .category-table-section {
     flex: 1;
     min-width: 0;
-    background-color: #FEEEEE;
+    background-color: #F28C28;
     padding: 25px;
     border-radius: 12px;
 }
-
 
 .category-table-section h3 {
     background-color: #253247;
@@ -681,6 +680,40 @@ a {
     cursor: pointer;
     margin-top: 10px;
 }
+
+
+.form-submit {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+}
+
+.btn-cancelar {
+    background-color: #E5E7EB;
+    color: #253247;
+    padding: 12px 25px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background-color 0.2s;
+}
+
+.btn-cancelar:hover {
+    background-color: #D1D5DB;
+}
+
+
+.copyright {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #3A4658;
+    color: #A0A8B3;
+    font-size: 10px;
+    line-height: 1.6;
+    text-align: center;
+}
+
 
 
 
