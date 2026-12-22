@@ -74,8 +74,17 @@ def analisis_financiero(request):
     ]
 
     tipo_periodo = request.GET.get('periodo', 'mensual')
-    mes = int(request.GET.get('mes', hoy.month))
-    año = int(request.GET.get('año', hoy.year))
+
+    try:
+        mes = int(request.GET.get('mes', hoy.month))
+        año = int(request.GET.get('año', hoy.year))
+
+        if mes < 1 or mes > 12:
+            mes = hoy.month
+    
+    except ValueError:
+        mes = hoy.month
+        año = hoy.year
 
     transacciones = Transaccion.objects.filter(
         user = request.user,

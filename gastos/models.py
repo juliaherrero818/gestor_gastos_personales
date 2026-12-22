@@ -98,7 +98,7 @@ class ErrorPresupuesto(Exception):
 
 
 class GestorImporte:
-    """Gestiona el importe de un presupuesto mediante encapsulamiento (atributos privados)."""
+    """Gestiona el importe de un presupuesto mediante un atributo privado."""
     def __init__(self, importe):
         """Inicializa el importe privado."""
         self.__importe = importe
