@@ -4,6 +4,9 @@ from django import forms
 from .models import Categoria, Transaccion, Presupuesto
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
+import logging
+
+logger = logging.getLogger('justsave')
 
 
 class CategoriaForm(forms.ModelForm):
@@ -183,6 +186,19 @@ class CustomLoginForm(AuthenticationForm):
 
         self.fields["username"].label = 'Nombre de usuario'
         self.fields["password"].label = 'Contraseña'
+    
+    def clean(self):
+        """Comprueba las credenciales y registra los intentos fallidos."""
+        try:
+            return super().clean()
+        except forms.ValidationError:
+            usuario = self.data.get(self.username_field, 'desconocido')
+
+            logger.warning(
+                "Inicio de sesión fallido del usuario '%s'.",
+                usuario
+            )
+            raise
         
 
 
@@ -233,5 +249,18 @@ class CustomRegistroForm(UserCreationForm):
                 'Por favor, elige otro nombre de usuario. '
             )
         return username
+    
+    def _post_clean(self):
+        """Comprueba los datos y registra errores de validación de la contraseña."""
+        super()._post_clean()
+
+        errores = self.errors.as_data().get('password2', [])
+
+        for error in errores:
+            if error.code != 'password_mismatch':
+                logger.warning(
+                    "Registro rechazado: la contraseña no cumple con los requisitos de seguridad."
+                )
+                break
 
 

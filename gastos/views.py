@@ -7,6 +7,9 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db.models import Sum
 from django.utils import timezone
+import logging
+
+logger = logging.getLogger('justsave')
 
 
 @login_required
@@ -174,6 +177,12 @@ def crear_categoria(request):
             categoria.user = request.user
             categoria.is_default = False
             categoria.save()
+
+            logger.info(
+                "El usuario '%s' ha creado una categoría.",
+                request.user.username
+            )
+
             return redirect('listar_categorias')
     
     else:
@@ -213,6 +222,12 @@ def eliminar_categoria(request, id):
 
     if request.method == 'POST':
         categoria.delete()
+
+        logger.info(
+            "El usuario '%s' ha eliminado una categoría.",
+            request.user.username
+        )
+
         return redirect('listar_categorias')
     
     return render (request, 'categorias/confirmar_borrado.html', {
@@ -255,6 +270,12 @@ def crear_transaccion(request):
             transaccion = form.save(commit = False)
             transaccion.user = request.user
             transaccion.save()
+
+            logger.info(
+                "El usuario '%s' ha creado una transacción.",
+                request.user.username
+            )
+
             return redirect('listar_transacciones')
     
     else:
@@ -304,6 +325,12 @@ def eliminar_transaccion(request, id):
     
     if request.method == 'POST':
         transaccion.delete()
+
+        logger.info(
+            "El usuario '%s' ha eliminado una transacción.",
+            request.user.username
+        )
+
         return redirect('listar_transacciones')
     
     
@@ -387,6 +414,12 @@ def crear_presupuesto(request):
             presupuesto = form.save(commit = False)
             presupuesto.user = request.user
             presupuesto.save()
+
+            logger.info(
+                "El usuario '%s' ha creado un presupuesto.",
+                request.user.username
+            )
+
             return redirect('listar_presupuestos')
     
     else:
@@ -437,6 +470,12 @@ def eliminar_presupuesto(request, id):
     
     if request.method == 'POST':
         presupuesto.delete()
+
+        logger.info(
+            "El usuario '%s' ha eliminado un presupuesto.",
+            request.user.username
+        )
+        
         return redirect('listar_presupuestos')
     
 
@@ -457,6 +496,12 @@ def registro(request):
 
         if form.is_valid():
             usuario = form.save()
+
+            logger.info(
+                "Se ha registrado el usuario '%s'.",
+                usuario.username
+            )
+
             login(request, usuario)
             return redirect('inicio')
         

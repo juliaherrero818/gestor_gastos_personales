@@ -16,7 +16,7 @@ import os
 
 try:
     from dotenv import load_dotenv
-    load_dotenv()
+    load_dotenv(Path(__file__).resolve().parent.parent / '.env')
 except ImportError:
     pass
 
@@ -30,7 +30,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-w=+qd_smlkty**65@=99baznyw=t_0*-m*g!fp=6)jr#i4g04_'
+SECRET_KEY = os.getenv('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv("DEBUG", "False").lower() in ("true")
@@ -157,3 +157,43 @@ MAILERS = {
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'inicio'
 LOGOUT_REDIRECT_URL = 'portada'
+
+
+if os.getenv('DB_ENGINE', 'sqlite').lower() == 'postgres':
+    control_log = ['console']
+else:
+    control_log = ['console', 'archivo']
+
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'formato': {
+            'format': '%(asctime)s - %(levelname)s - %(message)s',
+        },
+    },
+
+
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'formato',
+        },
+
+        'archivo': {
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'justsave.log',
+            'encoding': 'utf-8',
+            'formatter': 'formato',
+        },
+    },
+
+    'loggers': {
+        'justsave': {
+            'handlers': control_log,
+            'level': 'INFO',
+            'propagate': False
+        },
+    },
+}

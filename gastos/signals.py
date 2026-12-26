@@ -4,6 +4,10 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.contrib.auth.models import User
 from .models import Categoria, Perfil
+import logging
+from django.contrib.auth.signals import user_logged_in, user_logged_out
+
+logger = logging.getLogger('justsave')
 
 
 @receiver(post_save, sender = User)
@@ -60,3 +64,21 @@ def crear_categorias_predeterminadas(sender, instance, created, **kwargs):
             perfil.first_name = instance.first_name
             perfil.last_name = instance.last_name
             perfil.save()
+
+
+@receiver(user_logged_in)
+def registrar_inicio_sesion(sender, request, user, **kwargs):
+    """Registra el inicio de sesión correcto de un usuario."""
+    logger.info(
+        "Inicio de sesión correcto del usuario '%s'.",
+        user.username
+    )
+
+
+@receiver(user_logged_out)
+def registrar_cierre_sesion(sender, request, user, **kwargs):
+    """Registra el cierre de sesión de un usuario."""
+    logger.info(
+        "Cierre de sesión del usuario '%s'.",
+        user.username
+    )
