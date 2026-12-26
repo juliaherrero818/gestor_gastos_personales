@@ -159,10 +159,27 @@ LOGIN_REDIRECT_URL = 'inicio'
 LOGOUT_REDIRECT_URL = 'portada'
 
 
-if os.getenv('DB_ENGINE', 'sqlite').lower() == 'postgres':
-    control_log = ['console']
-else:
-    control_log = ['console', 'archivo']
+
+es_postgres = os.getenv('DB_ENGINE', 'sqlite').lower() == 'postgres'
+
+control_log = ['console']
+
+handlers = {
+    'console': {
+        'class': 'logging.StreamHandler',
+        'formatter': 'formato',
+    },
+}
+
+if not es_postgres:
+    control_log.append('archivo')
+
+    handlers['archivo'] = {
+        'class': 'logging.FileHandler',
+        'filename': BASE_DIR / 'justsave.log',
+        'encoding': 'utf-8',
+        'formatter': 'formato',
+    }
 
 
 LOGGING = {
@@ -175,19 +192,8 @@ LOGGING = {
     },
 
 
-    'handlers': {
-        'console': {
-            'class': 'logging.StreamHandler',
-            'formatter': 'formato',
-        },
+    'handlers': handlers,
 
-        'archivo': {
-            'class': 'logging.FileHandler',
-            'filename': BASE_DIR / 'justsave.log',
-            'encoding': 'utf-8',
-            'formatter': 'formato',
-        },
-    },
 
     'loggers': {
         'justsave': {
